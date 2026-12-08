@@ -64,6 +64,8 @@ class MainActivity : Activity() {
 
     inner class Bridge {
         @JavascriptInterface fun connect(ip: String) = tv.connect(ip)
+        @JavascriptInterface fun ensure() = tv.ensure()
+        @JavascriptInterface fun tokenInfo(): String = tv.tokenInfo()
         @JavascriptInterface fun disconnect() = tv.disconnect()
         @JavascriptInterface fun isConnected(): Boolean = tv.connected
         @JavascriptInterface fun forget() = tv.forgetToken()

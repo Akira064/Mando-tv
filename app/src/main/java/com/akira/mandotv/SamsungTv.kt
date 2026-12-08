@@ -63,8 +63,22 @@ class SamsungTv(private val ctx: Context, private val emit: (String, String) -> 
 
     private fun q(s: String) = JSONObject.quote(s)
 
+    @Volatile private var lastAttempt = 0L
+
+    /** Conecta solo si no hay ya una conexión o un intento en marcha. */
+    fun ensure() {
+        if (connected || System.currentTimeMillis() - lastAttempt < 8000) return
+        connect(null)
+    }
+
+    fun tokenInfo(): String {
+        val t = prefs.getString("token_$ip", null)
+        return JSONObject().put("ip", ip).put("token", if (t.isNullOrEmpty()) "" else t).toString()
+    }
+
     fun connect(newIp: String?) {
         if (!newIp.isNullOrBlank()) ip = newIp.trim()
+        lastAttempt = System.currentTimeMillis()
         ws?.cancel()
         connected = false
         val host = ip
@@ -78,11 +92,12 @@ class SamsungTv(private val ctx: Context, private val emit: (String, String) -> 
             override fun onMessage(webSocket: WebSocket, text: String) {
                 if (webSocket !== ws) return
                 val o = try { JSONObject(text) } catch (e: Exception) { return }
+                val tok = o.optJSONObject("data")?.optString("token")
+                if (!tok.isNullOrEmpty()) prefs.edit().putString("token_$host", tok).commit()
                 when (o.optString("event")) {
                     "ms.channel.connect" -> {
-                        val t = o.optJSONObject("data")?.optString("token")
-                        if (!t.isNullOrEmpty()) prefs.edit().putString("token_$host", t).apply()
                         connected = true
+                        lastAttempt = 0L
                         emit("status", q("connected"))
                         fetchInfo()
                     }
@@ -101,6 +116,7 @@ class SamsungTv(private val ctx: Context, private val emit: (String, String) -> 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 if (webSocket !== ws) return
                 connected = false
+                lastAttempt = 0L
                 emit("status", q("disconnected"))
             }
 
@@ -250,7 +266,7 @@ class SamsungTv(private val ctx: Context, private val emit: (String, String) -> 
     /** Espera a tener conexión (reconecta si hace falta). */
     private fun ensureConnected(): Boolean {
         if (connected) return true
-        connect(null)
+        ensure()
         for (i in 0 until 30) {
             Thread.sleep(200)
             if (connected) return true

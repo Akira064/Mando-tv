@@ -201,6 +201,7 @@ html[data-theme=light] .adon .line .sbtn{background:#ffe2b8;border-color:#e8b870
     <label for="sMac">MAC (para encender desde el móvil)</label>
     <input id="sMac" placeholder="Se rellena sola al conectar" autocapitalize="characters">
     <div class="line"><button class="sbtn" id="sSave" style="flex:1">Guardar y conectar</button><button class="sbtn" id="sFind">Buscar tele</button></div>
+    <p class="note" id="sPair"></p>
     <div class="line"><button class="sbtn" id="sForget" style="flex:1">Volver a emparejar</button></div>
   </div>
   <div class="set">
@@ -265,7 +266,7 @@ html[data-theme=light] .adon .line .sbtn{background:#ffe2b8;border-color:#e8b870
 <script>
 {
 const A = window.Android || {
-  connect(){}, disconnect(){}, isConnected(){return false}, forget(){}, discover(){}, wake(){},
+  connect(){}, ensure(){}, tokenInfo(){return '{"ip":"192.168.0.12","token":""}'}, disconnect(){}, isConnected(){return false}, forget(){}, discover(){}, wake(){},
   key(k){console.log(k);return true}, keyPress(){}, keyRelease(){}, text(){return true}, mouse(){return true}, click(){return true}, app(){},
   getPref(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}}, setPref(k,v){try{localStorage.setItem(k,v)}catch(e){}},
   vibrate(){}, toast(s){console.log(s)}, loadEpg(){setTimeout(()=>tvEvent('epg','"error: vista previa"'),300)}, getEpg(){return 'null'},
@@ -304,6 +305,7 @@ function setStatus(s){
   $('dot').className = 'dot ' + c; $('stText').textContent = t;
   $('btnConn').textContent = S.connected ? 'Desconectar' : 'Conectar';
   if (s === 'unauthorized') toast('Revisa Ajustes → «Si algo no funciona»');
+  if (s === 'connected') renderPair();
 }
 
 /* ---------- native events ---------- */
@@ -314,7 +316,7 @@ window.tvEvent = (type, data) => {
   else if (type === 'toast') toast(data);
   else if (type === 'epg') epgLoaded(data);
   else if (type === 'ad') { S.adEnd = data.end || 0; if (data.state === 'warn') toast('Vuelves a tu canal en 30 segundos'); if (data.state === 'back') toast('De vuelta a tu canal'); renderAd(); }
-  else if (type === 'resume') { if (!S.connected && S.status !== 'connecting' && S.status !== 'pairing') A.connect(''); }
+  else if (type === 'resume') A.ensure();
 };
 window.goBack = () => {
   if ($('sheet').classList.contains('on')) { closeSheet(); return true; }
@@ -326,7 +328,7 @@ window.goBack = () => {
 function press(k){
   if (vib) A.vibrate(15);
   if (k === 'KEY_POWER' && !S.connected) { A.wake(); return; }
-  if (!S.connected) { toast('No hay conexión con la tele'); if (S.status!=='connecting'&&S.status!=='pairing') A.connect(''); return; }
+  if (!S.connected) { toast('No hay conexión con la tele'); A.ensure(); return; }
   A.key(k);
 }
 function sendNumber(n){
@@ -512,6 +514,14 @@ $('sFind').onclick = () => A.discover();
 $('sForget').onclick = () => { A.forget(); A.connect($('sIp').value.trim()); toast('Mira la tele y pulsa «Permitir»'); };
 $('sEpgSave').onclick = () => { S.epgUrl = $('sEpg').value.trim() || DEF_EPG; A.setPref('epgUrl', S.epgUrl); S.epg = null; toast('Guardado'); };
 
+function renderPair(){
+  let t = {}; try { t = JSON.parse(A.tokenInfo()); } catch(e) {}
+  $('sPair').innerHTML = t.token
+    ? `Emparejado con la tele ✓ <span style="opacity:.7">(código ${esc(String(t.token).slice(0,6))}…)</span><br>Si aun así la tele pide permiso cada vez, cambia en la tele: Ajustes → General → Administrador de dispositivos externos → Administración de conexión de dispositivos → <b>Notificación de acceso: Solo la primera vez</b>.`
+    : 'Todavía no emparejado: conecta y pulsa «Permitir» en la tele.';
+}
+renderPair();
+
 /* ---------- modo anuncios ---------- */
 const adCh = () => parseInt(A.getPref('adCh','2'),10) || 2;
 const adMin = () => parseInt(A.getPref('adMin','7'),10) || 7;
@@ -547,7 +557,7 @@ $('sAdCh').onchange = () => { const v = parseInt($('sAdCh').value,10); if (v) { 
 /* ---------- start ---------- */
 applyLook(); renderFavs(); renderApps(); setStatus('disconnected');
 S.adEnd = +A.adEnd() || 0; renderAd();
-A.connect('');
+A.ensure();
 setInterval(() => { if (S.tab === 'guia' && S.epg && !$('sheet').classList.contains('on')) renderGuide(); }, 60000);
 }
 </script>
