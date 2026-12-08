@@ -64,6 +64,15 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .favs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.favs::-webkit-scrollbar{display:none}
 .chip{appearance:none;flex:none;border:1px solid var(--line);background:var(--btn2);border-radius:20px;padding:8px 14px;font-size:14px;font-weight:500;white-space:nowrap}
 .chip b{color:var(--sub);font-weight:600;margin-right:6px}
+.adb{appearance:none;width:100%;border:0;border-radius:16px;padding:14px 16px;background:linear-gradient(#f0a531,#d9841a);color:#1b1206;box-shadow:0 3px 0 #8a5207;display:flex;align-items:center;gap:12px;text-align:left}
+.adb:active{transform:translateY(3px);box-shadow:none}
+.adb b{font-size:17px;display:block}.adb small{font-size:13px;opacity:.85}
+.adb svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.adon{border-radius:16px;padding:14px 16px;background:#2a1d08;border:1px solid #d9841a;color:#ffd8a0}
+.adon .cd{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;color:#ffb648}
+.adon .line .sbtn{background:#3a2a10;border-color:#6b4a18;color:#ffe3bd}.adon .line .go{background:#f0a531;border-color:#f0a531;color:#1b1206;flex:1}
+html[data-theme=light] .adon{background:#fff3e0;color:#5a3a0a}html[data-theme=light] .adon .cd{color:#b86a00}
+html[data-theme=light] .adon .line .sbtn{background:#ffe2b8;border-color:#e8b870;color:#5a3a0a}
 .brand{text-align:center;font-size:11px;letter-spacing:.3em;color:var(--sub);opacity:.6}
 </style>
 <section class="tab on" id="t-mando">
@@ -73,6 +82,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <button class="k" data-k="KEY_SOURCE">Fuente</button>
     <button class="k" data-k="KEY_MENU" aria-label="Ajustes de la tele"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
+  <div id="adBox"></div>
   <div class="favs" id="favs"></div>
   <div class="row num" id="num"></div>
   <div class="row">
@@ -200,6 +210,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <div class="tg">Modo oscuro<button class="sw" id="swDark" role="switch" aria-checked="true" aria-label="Modo oscuro"></button></div>
   </div>
   <div class="set">
+    <h3>Modo anuncios</h3>
+    <label for="sAdCh">Canal al que saltar durante los anuncios</label>
+    <input id="sAdCh" inputmode="numeric" placeholder="2">
+    <label for="sAdMin">Minutos antes de volver</label>
+    <select id="sAdMin"></select>
+    <p class="note">Al terminar, la tele vuelve sola al canal donde estabas (como el botón «Ant.»). Si cambias de canal mientras tanto, volverá al último que hayas visto.</p>
+  </div>
+  <div class="set">
     <h3>Canales favoritos</h3>
     <div id="favList"></div>
     <div class="grid2"><input id="fName" placeholder="Nombre (La 1)"><input id="fNum" placeholder="Número" inputmode="numeric"></div>
@@ -251,7 +269,8 @@ const A = window.Android || {
   key(k){console.log(k);return true}, keyPress(){}, keyRelease(){}, text(){return true}, mouse(){return true}, click(){return true}, app(){},
   getPref(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}}, setPref(k,v){try{localStorage.setItem(k,v)}catch(e){}},
   vibrate(){}, toast(s){console.log(s)}, loadEpg(){setTimeout(()=>tvEvent('epg','"error: vista previa"'),300)}, getEpg(){return 'null'},
-  addReminder(){return true}, listReminders(){return '[]'}, removeReminder(){}
+  addReminder(){return true}, listReminders(){return '[]'}, removeReminder(){},
+  adStart(c,m){setTimeout(()=>tvEvent('ad',{end:Date.now()+m*60000,state:'on'}),50)}, adReturn(){tvEvent('ad',{end:0,state:'back'})}, adExtend(m){tvEvent('ad',{end:S.adEnd+m*60000,state:'on'})}, adCancel(){tvEvent('ad',{end:0,state:'off'})}, adEnd(){return 0}
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -294,6 +313,7 @@ window.tvEvent = (type, data) => {
   else if (type === 'found') { $('sIp').value = data.ip; toast('Tele encontrada: ' + data.ip); }
   else if (type === 'toast') toast(data);
   else if (type === 'epg') epgLoaded(data);
+  else if (type === 'ad') { S.adEnd = data.end || 0; if (data.state === 'warn') toast('Vuelves a tu canal en 30 segundos'); if (data.state === 'back') toast('De vuelta a tu canal'); renderAd(); }
   else if (type === 'resume') { if (!S.connected && S.status !== 'connecting' && S.status !== 'pairing') A.connect(''); }
 };
 window.goBack = () => {
@@ -492,8 +512,41 @@ $('sFind').onclick = () => A.discover();
 $('sForget').onclick = () => { A.forget(); A.connect($('sIp').value.trim()); toast('Mira la tele y pulsa «Permitir»'); };
 $('sEpgSave').onclick = () => { S.epgUrl = $('sEpg').value.trim() || DEF_EPG; A.setPref('epgUrl', S.epgUrl); S.epg = null; toast('Guardado'); };
 
+/* ---------- modo anuncios ---------- */
+const adCh = () => parseInt(A.getPref('adCh','2'),10) || 2;
+const adMin = () => parseInt(A.getPref('adMin','7'),10) || 7;
+const chName = n => { const f = favs.find(f => +f[1] === +n); return f ? f[0] : 'el canal ' + n; };
+let adTick = null;
+function renderAd(){
+  const left = S.adEnd - Date.now();
+  clearInterval(adTick);
+  if (S.adEnd && left > 0) {
+    const m = Math.floor(left/60000), sec = Math.floor(left%60000/1000);
+    $('adBox').innerHTML = `<div class="adon"><div style="font-size:13px">Anuncios · estás en ${esc(chName(adCh()))}</div>
+      <div class="cd">${m}:${pad2(sec)}</div><div style="font-size:13px">hasta volver a tu canal</div>
+      <div class="line"><button class="sbtn go" id="adBack">Volver ya</button><button class="sbtn" id="adPlus">+2 min</button><button class="sbtn" id="adStop">Quedarme</button></div></div>`;
+    $('adBack').onclick = () => { if (vib) A.vibrate(15); A.adReturn(); };
+    $('adStop').onclick = () => { A.adCancel(); toast('Te quedas en este canal'); };
+    $('adPlus').onclick = () => { A.adExtend(2); toast('2 minutos más'); };
+    adTick = setInterval(renderAd, 1000);
+  } else {
+    $('adBox').innerHTML = `<button class="adb" id="adGo"><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM16 8l5 8M21 8l-5 8"/></svg><span><b>Anuncios</b><small>Ir a ${esc(chName(adCh()))} y volver en ${adMin()} min</small></span></button>`;
+    $('adGo').onclick = () => {
+      if (!S.connected) { toast('No hay conexión con la tele'); return; }
+      if (vib) A.vibrate(25);
+      A.adStart(adCh(), adMin()); toast('Volverás en ' + adMin() + ' minutos');
+    };
+  }
+}
+$('sAdMin').innerHTML = [2,3,4,5,6,7,8,10,12,15].map(m=>`<option value="${m}">${m} minutos</option>`).join('');
+$('sAdMin').value = String(adMin());
+$('sAdCh').value = String(adCh());
+$('sAdMin').onchange = () => { A.setPref('adMin', $('sAdMin').value); renderAd(); };
+$('sAdCh').onchange = () => { const v = parseInt($('sAdCh').value,10); if (v) { A.setPref('adCh', String(v)); renderAd(); } };
+
 /* ---------- start ---------- */
 applyLook(); renderFavs(); renderApps(); setStatus('disconnected');
+S.adEnd = +A.adEnd() || 0; renderAd();
 A.connect('');
 setInterval(() => { if (S.tab === 'guia' && S.epg && !$('sheet').classList.contains('on')) renderGuide(); }, 60000);
 }

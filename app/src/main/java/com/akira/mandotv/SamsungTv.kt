@@ -20,6 +20,7 @@ import java.security.cert.X509Certificate
 import java.util.Collections
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManager
@@ -29,7 +30,7 @@ import javax.net.ssl.X509TrustManager
  * Control de televisores Samsung Tizen (2016+) por WiFi.
  * Usa el WebSocket seguro del puerto 8002 y Wake-on-LAN para encender.
  */
-class SamsungTv(ctx: Context, private val emit: (String, String) -> Unit) {
+class SamsungTv(private val ctx: Context, private val emit: (String, String) -> Unit) {
 
     private val prefs = ctx.getSharedPreferences("mando", Context.MODE_PRIVATE)
     private val io = Executors.newCachedThreadPool()
@@ -246,6 +247,92 @@ class SamsungTv(ctx: Context, private val emit: (String, String) -> Unit) {
         }
     }
 
+    /** Espera a tener conexión (reconecta si hace falta). */
+    private fun ensureConnected(): Boolean {
+        if (connected) return true
+        connect(null)
+        for (i in 0 until 30) {
+            Thread.sleep(200)
+            if (connected) return true
+        }
+        return connected
+    }
+
+    /** Pulsa los números de un canal y OK. */
+    private fun tune(number: Int) {
+        for (d in number.toString()) {
+            key("KEY_$d")
+            Thread.sleep(350)
+        }
+        Thread.sleep(150)
+        key("KEY_ENTER")
+    }
+
+    // ---------- Modo anuncios: cambia de canal y vuelve solo ----------
+    private val sched = Executors.newSingleThreadScheduledExecutor()
+    private val adJobs = ArrayList<ScheduledFuture<*>>()
+    @Volatile var adEnd = 0L
+        private set
+
+    private fun adEvent(extra: String = "") {
+        emit("ad", JSONObject().put("end", adEnd).put("state", extra).toString())
+    }
+
+    private fun clearAdJobs() {
+        synchronized(adJobs) {
+            for (j in adJobs) j.cancel(false)
+            adJobs.clear()
+        }
+    }
+
+    fun adStart(channel: Int, minutes: Int) {
+        io.execute {
+            if (ensureConnected()) tune(channel) else emit("toast", q("No hay conexión con la tele"))
+        }
+        adSchedule(System.currentTimeMillis() + minutes.coerceIn(1, 60) * 60_000L)
+        adEvent("on")
+    }
+
+    fun adExtend(minutes: Int) {
+        if (adEnd == 0L) return
+        adSchedule(adEnd + minutes * 60_000L)
+        adEvent("on")
+    }
+
+    private fun adSchedule(end: Long) {
+        clearAdJobs()
+        adEnd = end
+        val ms = (end - System.currentTimeMillis()).coerceAtLeast(1000)
+        synchronized(adJobs) {
+            if (ms > 45_000) {
+                adJobs.add(sched.schedule(Runnable {
+                    buzz(ctx, longArrayOf(0, 300, 200, 300))
+                    adEvent("warn")
+                }, ms - 30_000, TimeUnit.MILLISECONDS))
+            }
+            adJobs.add(sched.schedule(Runnable { adReturn() }, ms, TimeUnit.MILLISECONDS))
+        }
+    }
+
+    /** Vuelve al canal anterior (botón «Ant.» de la tele). */
+    fun adReturn() {
+        clearAdJobs()
+        adEnd = 0L
+        io.execute {
+            if (ensureConnected()) {
+                key("KEY_PRECH")
+                buzz(ctx, longArrayOf(0, 120))
+            }
+        }
+        adEvent("back")
+    }
+
+    fun adCancel() {
+        clearAdJobs()
+        adEnd = 0L
+        adEvent("off")
+    }
+
     /** Busca la tele en la red local probando el puerto 8001 de cada dirección. */
     fun discover() {
         io.execute {
@@ -289,5 +376,23 @@ class SamsungTv(ctx: Context, private val emit: (String, String) -> Unit) {
                 emit("status", q("notfound"))
             }
         }
+    }
+}
+
+fun buzz(ctx: Context, pattern: LongArray) {
+    try {
+        val v: android.os.Vibrator = if (android.os.Build.VERSION.SDK_INT >= 31) {
+            ctx.getSystemService(android.os.VibratorManager::class.java).defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            ctx.getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            v.vibrate(android.os.VibrationEffect.createWaveform(pattern, -1))
+        } else {
+            @Suppress("DEPRECATION")
+            v.vibrate(pattern, -1)
+        }
+    } catch (_: Exception) {
     }
 }

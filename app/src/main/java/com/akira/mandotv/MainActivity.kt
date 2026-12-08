@@ -6,9 +6,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -79,27 +76,16 @@ class MainActivity : Activity() {
         @JavascriptInterface fun mouse(dx: Int, dy: Int): Boolean = tv.mouse(dx, dy)
         @JavascriptInterface fun click(): Boolean = tv.click()
         @JavascriptInterface fun app(id: String) = tv.launch(id)
+        @JavascriptInterface fun adStart(channel: Int, minutes: Int) = tv.adStart(channel, minutes)
+        @JavascriptInterface fun adReturn() = tv.adReturn()
+        @JavascriptInterface fun adExtend(minutes: Int) = tv.adExtend(minutes)
+        @JavascriptInterface fun adCancel() = tv.adCancel()
+        @JavascriptInterface fun adEnd(): Double = tv.adEnd.toDouble()
 
         @JavascriptInterface fun getPref(k: String, def: String): String = prefs.getString(k, def) ?: def
         @JavascriptInterface fun setPref(k: String, v: String) { prefs.edit().putString(k, v).apply() }
 
-        @JavascriptInterface fun vibrate(ms: Int) {
-            try {
-                val v: Vibrator = if (Build.VERSION.SDK_INT >= 31) {
-                    getSystemService(VibratorManager::class.java).defaultVibrator
-                } else {
-                    @Suppress("DEPRECATION")
-                    getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-                }
-                if (Build.VERSION.SDK_INT >= 26) {
-                    v.vibrate(VibrationEffect.createOneShot(ms.toLong(), VibrationEffect.DEFAULT_AMPLITUDE))
-                } else {
-                    @Suppress("DEPRECATION")
-                    v.vibrate(ms.toLong())
-                }
-            } catch (_: Exception) {
-            }
-        }
+        @JavascriptInterface fun vibrate(ms: Int) = buzz(this@MainActivity, longArrayOf(0, ms.toLong()))
 
         @JavascriptInterface fun toast(s: String) {
             runOnUiThread { Toast.makeText(this@MainActivity, s, Toast.LENGTH_SHORT).show() }
