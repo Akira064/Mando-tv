@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mando TV</title>
+<style>
+:root{--u:50px;--gap:12px}
+html[data-theme=dark]{--bg:#161618;--panel:#1f1f23;--body:#26262b;--btn:#3a3a40;--btn2:#2e2e33;--ink:#eceae6;--sub:#9a978f;--line:#34343a;--shadow:#0b0b0c}
+html[data-theme=light]{--bg:#eceae6;--panel:#fff;--body:#d9d6d0;--btn:#fbfaf8;--btn2:#e6e3de;--ink:#1c1c1f;--sub:#6b6862;--line:#d4d0c9;--shadow:#b3aea5}
+:root{--red:#e5372c;--ok:#2f6fe4;--green:#2fa34a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+body.big{--u:60px;--gap:14px}
+button{font:inherit;color:inherit}
+input,select{font:16px system-ui,sans-serif;color:var(--ink);background:var(--btn2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;user-select:text;-webkit-user-select:text}
+#app{display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.dot{width:10px;height:10px;border-radius:50%;background:#888;flex:none}
+.dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}.dot.wait{background:#e5b81f}.dot.off{background:var(--red)}
+#stName{font-weight:600;font-size:15px}#stText{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcol{flex:1;display:flex;flex-direction:column}
+.sbtn{appearance:none;border:1px solid var(--line);background:var(--btn2);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:500;flex:none}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tab{display:none;padding:16px 14px 24px}.tab.on{display:block}
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--panel)}
+nav button{appearance:none;border:0;background:none;padding:8px 0 10px;font-size:12px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.on{color:var(--ink)}nav button.on svg{stroke:var(--ok)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <span class="dot" id="dot"></span>
+  <div class="hcol"><span id="stName">Samsung TV</span><span id="stText">Sin conectar</span></div>
+  <button class="sbtn" id="btnConn">Conectar</button>
+</header>
+<main>
+
+<style>
+.rc{max-width:380px;margin:0 auto;background:linear-gradient(160deg,var(--btn2),var(--body));border-radius:36px 36px 46px 46px;padding:20px 18px 26px;display:grid;gap:18px;box-shadow:0 20px 40px -20px var(--shadow)}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);align-items:center}
+.k{appearance:none;border:0;background:linear-gradient(var(--btn),var(--btn2));border-radius:14px;min-height:var(--u);box-shadow:0 3px 0 var(--shadow);display:grid;place-items:center;font-size:15px;font-weight:500;touch-action:manipulation;transition:transform .05s,box-shadow .05s}
+.k:active,.k.p{transform:translateY(3px);box-shadow:0 0 0 var(--shadow)}
+.k svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pw{background:linear-gradient(#f04a3e,var(--red));color:#fff;border-radius:50%;width:var(--u);height:var(--u);justify-self:start;box-shadow:0 3px 0 #7a1a14}
+.num .k{font-size:21px;border-radius:50%;width:min(calc(var(--u) + 12px),100%);aspect-ratio:1;justify-self:center}
+.num .k.t{font-size:13px}
+.pad{position:relative;width:min(240px,100%);aspect-ratio:1;margin:0 auto;border-radius:50%;background:linear-gradient(var(--btn),var(--btn2));box-shadow:0 4px 0 var(--shadow)}
+.pad .k{position:absolute;background:transparent;box-shadow:none;width:34%;height:34%;min-height:0;border-radius:14px}
+.pad .k:active,.pad .k.p{background:#8881;transform:none}
+.pu{top:0;left:33%}.pd{bottom:0;left:33%}.pl{left:0;top:33%}.pr{right:0;top:33%}
+.pad .ok{left:28%;top:28%;width:44%;height:44%;border-radius:50%;background:linear-gradient(#4482f0,var(--ok));color:#fff;font-weight:700;font-size:18px;box-shadow:0 3px 0 #173b80}
+.pad .ok:active,.pad .ok.p{background:var(--ok);transform:translateY(2px);box-shadow:none}
+.rock{display:grid;grid-template-rows:1fr auto 1fr;border-radius:28px;overflow:hidden;background:linear-gradient(var(--btn),var(--btn2));box-shadow:0 3px 0 var(--shadow);height:calc(var(--u)*2.6);width:calc(var(--u) + 14px);justify-self:center}
+.rock .k{border-radius:0;box-shadow:none;background:transparent;min-height:0;font-size:24px}
+.rock .k:active,.rock .k.p{background:#8881;transform:none}
+.rock small{text-align:center;font-size:11px;color:var(--sub);font-weight:600}
+.col{display:grid;gap:var(--gap)}
+.media{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.media .k{min-height:calc(var(--u) - 6px)}
+.colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.colors .k{min-height:24px;border-radius:8px}
+.favs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.favs::-webkit-scrollbar{display:none}
+.chip{appearance:none;flex:none;border:1px solid var(--line);background:var(--btn2);border-radius:20px;padding:8px 14px;font-size:14px;font-weight:500;white-space:nowrap}
+.chip b{color:var(--sub);font-weight:600;margin-right:6px}
+.brand{text-align:center;font-size:11px;letter-spacing:.3em;color:var(--sub);opacity:.6}
+</style>
+<section class="tab on" id="t-mando">
+<div class="rc" id="rc">
+  <div class="row">
+    <button class="k pw" data-k="KEY_POWER" aria-label="Encender o apagar"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.3 7a8 8 0 1 0 11.4 0"/></svg></button>
+    <button class="k" data-k="KEY_SOURCE">Fuente</button>
+    <button class="k" data-k="KEY_MENU" aria-label="Ajustes de la tele"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="favs" id="favs"></div>
+  <div class="row num" id="num"></div>
+  <div class="row">
+    <button class="k" data-k="KEY_HOME" aria-label="Inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 9.5V20h14V9.5"/></svg></button>
+    <button class="k" data-k="KEY_INFO">Info</button>
+    <button class="k" data-k="KEY_RETURN" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  </div>
+  <div class="pad">
+    <button class="k pu" data-k="KEY_UP" data-rep aria-label="Arriba"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button class="k pl" data-k="KEY_LEFT" data-rep aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="k ok" data-k="KEY_ENTER">OK</button>
+    <button class="k pr" data-k="KEY_RIGHT" data-rep aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="k pd" data-k="KEY_DOWN" data-rep aria-label="Abajo"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <div class="row">
+    <div class="rock"><button class="k" data-k="KEY_VOLUP" data-rep aria-label="Subir volumen">+</button><small>VOL</small><button class="k" data-k="KEY_VOLDOWN" data-rep aria-label="Bajar volumen">−</button></div>
+    <div class="col">
+      <button class="k" data-k="KEY_MUTE" aria-label="Silencio"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg></button>
+      <button class="k" data-k="KEY_GUIDE">Guía TV</button>
+    </div>
+    <div class="rock"><button class="k" data-k="KEY_CHUP" data-rep aria-label="Canal siguiente"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><small>CH</small><button class="k" data-k="KEY_CHDOWN" data-rep aria-label="Canal anterior"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  </div>
+  <div class="media">
+    <button class="k" data-k="KEY_REWIND" aria-label="Retroceder"><svg viewBox="0 0 24 24"><path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/></svg></button>
+    <button class="k" data-k="KEY_PLAY" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></button>
+    <button class="k" data-k="KEY_PAUSE" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button class="k" data-k="KEY_STOP" aria-label="Parar"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>
+    <button class="k" data-k="KEY_FF" aria-label="Avanzar"><svg viewBox="0 0 24 24"><path d="M13 6l7 6-7 6zM4 6l7 6-7 6z"/></svg></button>
+  </div>
+  <div class="colors">
+    <button class="k" data-k="KEY_RED" style="background:#d33" aria-label="Rojo"></button>
+    <button class="k" data-k="KEY_GREEN" style="background:#2a3" aria-label="Verde"></button>
+    <button class="k" data-k="KEY_YELLOW" style="background:#e5b81f" aria-label="Amarillo"></button>
+    <button class="k" data-k="KEY_CYAN" style="background:#2a6ad6" aria-label="Azul"></button>
+  </div>
+  <div class="brand">SAMSUNG · MANDO TV</div>
+</div>
+</section>
+
+<style>
+.tp{height:min(52vh,380px);border-radius:20px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;color:var(--sub);font-size:14px;touch-action:none;text-align:center;padding:20px}
+.tp.act{background:var(--btn2)}
+.h{font-size:18px;font-weight:600;margin:0 0 10px}
+.note{font-size:13px;color:var(--sub);margin:8px 0 0}
+.line{display:flex;gap:8px;margin-top:10px}.line .sbtn{padding:10px 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+</style>
+<section class="tab" id="t-tactil">
+  <h2 class="h">Ratón táctil</h2>
+  <div class="tp" id="tp">Desliza para mover el puntero<br>Toca para hacer clic</div>
+  <p class="note">El puntero solo aparece en apps que lo admiten, como el navegador de la tele.</p>
+  <h2 class="h" style="margin-top:22px">Teclado</h2>
+  <input id="kbd" placeholder="Escribe aquí y pulsa Enviar" autocomplete="off" autocapitalize="off">
+  <div class="line"><button class="sbtn" id="kbdSend" style="flex:1">Enviar a la tele</button><button class="sbtn" data-k="KEY_ENTER">Intro</button><button class="sbtn" data-k="KEY_RETURN">Atrás</button></div>
+  <p class="note">Antes, abre en la tele un buscador o un campo de texto (por ejemplo, el buscador de YouTube).</p>
+  <div class="grid2"><button class="k" data-k="KEY_LEFT">◀ Izquierda</button><button class="k" data-k="KEY_RIGHT">Derecha ▶</button></div>
+</section>
+
+<style>
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.app{appearance:none;border:0;border-radius:16px;min-height:88px;color:#fff;font-size:17px;font-weight:700;padding:14px;text-align:left;display:flex;align-items:flex-end;box-shadow:0 3px 0 var(--shadow);position:relative}
+.app:active{transform:translateY(3px);box-shadow:none}
+.app .x{position:absolute;top:6px;right:8px;font-size:13px;opacity:.75;font-weight:500;background:none;border:0;color:#fff;padding:6px}
+</style>
+<section class="tab" id="t-apps">
+  <h2 class="h">Abrir apps en la tele</h2>
+  <div class="apps" id="apps"></div>
+  <h2 class="h" style="margin-top:22px">Añadir otra app</h2>
+  <div class="grid2"><input id="appName" placeholder="Nombre"><input id="appId" placeholder="ID de la app"></div>
+  <div class="line"><button class="sbtn" id="appAdd" style="flex:1">Añadir</button></div>
+  <p class="note">Cada app de Samsung tiene un ID (por ejemplo, YouTube es 111299001912). Si alguna no se abre, puede que tu tele use otro ID.</p>
+</section>
+
+<style>
+.gtool{display:flex;gap:8px;position:sticky;top:-16px;background:var(--bg);padding:16px 0 10px;margin-top:-16px;z-index:2}
+.rem{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.rem h3{margin:0 0 6px;font-size:14px;color:var(--sub);font-weight:600}
+.ritem{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.ritem:first-of-type{border-top:0}
+.ritem span{flex:1}.ritem button{appearance:none;border:0;background:none;color:var(--red);font-size:14px;padding:6px}
+.ch{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.chh{display:flex;gap:12px;padding:12px;align-items:flex-start}
+.cn{flex:none;width:40px;height:40px;border-radius:10px;background:var(--btn2);display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--sub)}
+.cb{flex:1}.cname{font-size:13px;color:var(--sub);font-weight:600}
+.now{font-size:16px;font-weight:600;line-height:1.3;margin:2px 0 6px}
+.bar{height:4px;border-radius:2px;background:var(--btn2);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.nx{font-size:13px;color:var(--sub);margin-top:6px}
+.plist{border-top:1px solid var(--line)}
+.pr2{display:flex;gap:12px;padding:10px 12px;border-top:1px solid var(--line);font-size:15px}.pr2:first-child{border-top:0}
+.pr2 time{flex:none;width:48px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--sub)}
+.pr2.cur time{color:var(--ok)}.pr2 .bell{color:#e5b81f;margin-left:6px}
+.day{padding:6px 12px;font-size:12px;font-weight:600;color:var(--sub);background:var(--btn2)}
+.empty{text-align:center;color:var(--sub);padding:40px 10px;font-size:15px}
+</style>
+<section class="tab" id="t-guia">
+  <div class="gtool"><input id="gq" placeholder="Buscar canal o programa" type="search"><button class="sbtn" id="gRef" aria-label="Actualizar">↻</button></div>
+  <div id="rems"></div>
+  <div id="guide"><div class="empty">Abriendo la guía…</div></div>
+</section>
+
+<style>
+.set{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.set h3{margin:0 0 10px;font-size:15px}
+.set label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+.tg{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.tg:first-of-type{border-top:0}
+.sw{appearance:none;width:48px;height:28px;border-radius:14px;background:var(--btn2);border:1px solid var(--line);position:relative;padding:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--sub);transition:left .15s}
+.sw[aria-checked=true]{background:var(--ok);border-color:var(--ok)}.sw[aria-checked=true]::after{left:23px;background:#fff}
+.fav{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:15px}.fav span{flex:1}.fav button{appearance:none;border:0;background:none;color:var(--red);padding:6px}
+.help{font-size:13px;color:var(--sub);line-height:1.5}.help b{color:var(--ink)}
+</style>
+<section class="tab" id="t-ajustes">
+  <div class="set">
+    <h3>Tele</h3>
+    <label for="sIp">Dirección IP</label>
+    <input id="sIp" inputmode="decimal">
+    <label for="sMac">MAC (para encender desde el móvil)</label>
+    <input id="sMac" placeholder="Se rellena sola al conectar" autocapitalize="characters">
+    <div class="line"><button class="sbtn" id="sSave" style="flex:1">Guardar y conectar</button><button class="sbtn" id="sFind">Buscar tele</button></div>
+    <div class="line"><button class="sbtn" id="sForget" style="flex:1">Volver a emparejar</button></div>
+  </div>
+  <div class="set">
+    <h3>Mando</h3>
+    <div class="tg">Vibrar al pulsar<button class="sw" id="swVib" role="switch" aria-checked="true" aria-label="Vibrar al pulsar"></button></div>
+    <div class="tg">Botones grandes<button class="sw" id="swBig" role="switch" aria-checked="false" aria-label="Botones grandes"></button></div>
+    <div class="tg">Modo oscuro<button class="sw" id="swDark" role="switch" aria-checked="true" aria-label="Modo oscuro"></button></div>
+  </div>
+  <div class="set">
+    <h3>Canales favoritos</h3>
+    <div id="favList"></div>
+    <div class="grid2"><input id="fName" placeholder="Nombre (La 1)"><input id="fNum" placeholder="Número" inputmode="numeric"></div>
+    <div class="line"><button class="sbtn" id="fAdd" style="flex:1">Añadir favorito</button></div>
+  </div>
+  <div class="set">
+    <h3>Guía de programación</h3>
+    <label for="sEpg">Dirección de la guía (XMLTV)</label>
+    <input id="sEpg">
+    <div class="line"><button class="sbtn" id="sEpgSave" style="flex:1">Guardar</button></div>
+  </div>
+  <div class="set help">
+    <h3 style="color:var(--ink)">Si algo no funciona</h3>
+    <p><b>Primera vez:</b> al conectar, en la tele aparece un aviso. Pulsa <b>Permitir</b> con el mando de siempre.</p>
+    <p><b>Si la tele rechaza la conexión:</b> en la tele ve a Ajustes → General → Administrador de dispositivos externos → Administración de conexión de dispositivos, y permite «Mando TV».</p>
+    <p><b>Para encenderla desde el móvil:</b> activa en la tele Ajustes → General → Red → Ajustes expertos → <b>Encender con el móvil</b>.</p>
+    <p>El móvil y la tele tienen que estar en la misma WiFi.</p>
+  </div>
+</section>
+</main>
+<nav id="nav">
+  <button data-t="mando" class="on"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="8" r="2"/><path d="M10 14h.01M14 14h.01M10 17h.01M14 17h.01"/></svg>Mando</button>
+  <button data-t="tactil"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10"/></svg>Táctil</button>
+  <button data-t="apps"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Apps</button>
+  <button data-t="guia"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Guía</button>
+  <button data-t="ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Ajustes</button>
+</nav>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;z-index:10}
+.sheet.on{display:flex}
+.sh{background:var(--panel);width:100%;border-radius:20px 20px 0 0;padding:20px 16px 24px;max-height:85vh;overflow-y:auto}
+.sh h3{margin:0 0 4px;font-size:20px;line-height:1.25}
+.sh .meta{color:var(--sub);font-size:14px;margin-bottom:10px}
+.sh p{font-size:15px;margin:0 0 14px}
+.sh .line{flex-wrap:wrap}.sh select{width:auto;flex:1}
+.sh .prim{background:var(--ok);border-color:var(--ok);color:#fff}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center;z-index:20}
+.toast.on{opacity:1}
+</style>
+<div class="sheet" id="sheet"><div class="sh" id="sh"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const A = window.Android || {
+  connect(){}, disconnect(){}, isConnected(){return false}, forget(){}, discover(){}, wake(){},
+  key(k){console.log(k);return true}, keyPress(){}, keyRelease(){}, text(){return true}, mouse(){return true}, click(){return true}, app(){},
+  getPref(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}}, setPref(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+  vibrate(){}, toast(s){console.log(s)}, loadEpg(){setTimeout(()=>tvEvent('epg','"error: vista previa"'),300)}, getEpg(){return 'null'},
+  addReminder(){return true}, listReminders(){return '[]'}, removeReminder(){}
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pj = (k, d) => { try { return JSON.parse(A.getPref(k, JSON.stringify(d))); } catch (e) { return d; } };
+const sj = (k, v) => A.setPref(k, JSON.stringify(v));
+const pad2 = n => String(n).padStart(2, '0');
+const hm = ms => { const d = new Date(ms); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+
+const DEF_EPG = 'https://www.tdtchannels.com/epg/TV.xml.gz';
+const DEF_APPS = [
+  ['Netflix','3201907018807','#b20710'],['YouTube','111299001912','#cc0000'],
+  ['Prime Video','3201910019365','#00a8e1'],['Disney+','3201901017640','#113ccf'],
+  ['Spotify','3201606009684','#1aa34a'],['Apple TV','3201807016597','#333'],
+];
+const DEF_FAVS = [['La 1',1],['La 2',2],['Antena 3',3],['Cuatro',4],['Telecinco',5],['laSexta',6]];
+
+let S = { connected:false, status:'', epg:null, epgUrl: A.getPref('epgUrl', DEF_EPG), open:{}, tab:'mando' };
+let vib = A.getPref('vib','1') === '1';
+
+/* ---------- toast / status ---------- */
+let tT;
+function toast(s){ const t=$('toast'); t.textContent=s; t.classList.add('on'); clearTimeout(tT); tT=setTimeout(()=>t.classList.remove('on'),2600); }
+const ST = {
+  connecting:['wait','Conectando…'], pairing:['wait','Mira la tele y pulsa «Permitir»'], connected:['on','Conectado'],
+  disconnected:['off','Sin conexión. ¿Está encendida?'], unauthorized:['off','La tele ha rechazado la conexión'],
+  timeout:['off','No se aceptó en la tele. Vuelve a intentarlo'], searching:['wait','Buscando la tele en la WiFi…'], notfound:['off','No se ha encontrado ninguna tele']
+};
+function setStatus(s){
+  S.status = s; S.connected = s === 'connected';
+  const [c,t] = ST[s] || ['', s];
+  $('dot').className = 'dot ' + c; $('stText').textContent = t;
+  $('btnConn').textContent = S.connected ? 'Desconectar' : 'Conectar';
+  if (s === 'unauthorized') toast('Revisa Ajustes → «Si algo no funciona»');
+}
+
+/* ---------- native events ---------- */
+window.tvEvent = (type, data) => {
+  if (type === 'status') setStatus(data);
+  else if (type === 'info') { const d = data && data.device; if (d) { $('stName').textContent = (d.name || 'Samsung TV').replace('[TV] ',''); if (d.wifiMac && !$('sMac').value) $('sMac').value = d.wifiMac; } }
+  else if (type === 'found') { $('sIp').value = data.ip; toast('Tele encontrada: ' + data.ip); }
+  else if (type === 'toast') toast(data);
+  else if (type === 'epg') epgLoaded(data);
+  else if (type === 'resume') { if (!S.connected && S.status !== 'connecting' && S.status !== 'pairing') A.connect(''); }
+};
+window.goBack = () => {
+  if ($('sheet').classList.contains('on')) { closeSheet(); return true; }
+  if (S.tab !== 'mando') { showTab('mando'); return true; }
+  return false;
+};
+
+/* ---------- keys ---------- */
+function press(k){
+  if (vib) A.vibrate(15);
+  if (k === 'KEY_POWER' && !S.connected) { A.wake(); return; }
+  if (!S.connected) { toast('No hay conexión con la tele'); if (S.status!=='connecting'&&S.status!=='pairing') A.connect(''); return; }
+  A.key(k);
+}
+function sendNumber(n){
+  if (!S.connected) { toast('No hay conexión con la tele'); return; }
+  if (vib) A.vibrate(15);
+  const ds = String(n).split('');
+  ds.forEach((d,i)=>setTimeout(()=>A.key('KEY_'+d), i*350));
+  setTimeout(()=>A.key('KEY_ENTER'), ds.length*350 + 150);
+  toast('Canal ' + n);
+}
+let rep, repT;
+function stopRep(){ clearTimeout(repT); clearInterval(rep); document.querySelectorAll('.k.p').forEach(b=>b.classList.remove('p')); }
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  b.classList.add('p');
+  press(b.dataset.k);
+  if (b.hasAttribute('data-rep')) repT = setTimeout(()=>{ rep = setInterval(()=>{ if (S.connected) A.key(b.dataset.k); }, 140); }, 450);
+});
+['pointerup','pointercancel','pointerleave'].forEach(t => document.addEventListener(t, stopRep));
+$('num').innerHTML = [1,2,3,4,5,6,7,8,9].map(n=>`<button class="k" data-k="KEY_${n}">${n}</button>`).join('')
+  + '<button class="k t" data-k="KEY_CH_LIST">Lista</button><button class="k" data-k="KEY_0">0</button><button class="k t" data-k="KEY_PRECH">Ant.</button>';
+
+$('btnConn').onclick = () => { if (S.connected) { A.disconnect(); setStatus('disconnected'); } else A.connect(''); };
+
+/* ---------- tabs ---------- */
+function showTab(t){
+  S.tab = t;
+  document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on', s.id === 't-'+t));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.t === t));
+  document.querySelector('main').scrollTop = 0;
+  if (t === 'guia') { renderRems(); if (!S.epg) loadEpg(false); }
+}
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.t); };
+
+/* ---------- favorites ---------- */
+let favs = pj('favs', DEF_FAVS);
+function renderFavs(){
+  $('favs').innerHTML = favs.map((f,i)=>`<button class="chip" data-fav="${i}"><b>${esc(f[1])}</b>${esc(f[0])}</button>`).join('');
+  $('favList').innerHTML = favs.map((f,i)=>`<div class="fav"><span>${esc(f[1])} · ${esc(f[0])}</span><button data-del="${i}">Quitar</button></div>`).join('') || '<p class="note">Sin favoritos</p>';
+}
+$('favs').onclick = e => { const b = e.target.closest('[data-fav]'); if (b) sendNumber(favs[+b.dataset.fav][1]); };
+$('favList').onclick = e => { const b = e.target.closest('[data-del]'); if (b) { favs.splice(+b.dataset.del,1); sj('favs',favs); renderFavs(); } };
+$('fAdd').onclick = () => { const n=$('fName').value.trim(), c=parseInt($('fNum').value,10); if(!n||!c){toast('Pon nombre y número');return;} favs.push([n,c]); sj('favs',favs); $('fName').value=$('fNum').value=''; renderFavs(); };
+
+/* ---------- touchpad / keyboard ---------- */
+{
+  const tp = $('tp'); let last=null, acc=[0,0], moved=0, t0=0, flushT=null;
+  const flush = () => { if (acc[0]||acc[1]) { A.mouse(Math.round(acc[0]), Math.round(acc[1])); acc=[0,0]; } };
+  tp.addEventListener('pointerdown', e => { tp.setPointerCapture(e.pointerId); last=[e.clientX,e.clientY]; moved=0; t0=Date.now(); tp.classList.add('act'); flushT=setInterval(flush,40); });
+  tp.addEventListener('pointermove', e => { if(!last) return; const dx=e.clientX-last[0], dy=e.clientY-last[1]; acc[0]+=dx*2.2; acc[1]+=dy*2.2; moved+=Math.abs(dx)+Math.abs(dy); last=[e.clientX,e.clientY]; });
+  const end = () => { if(!last) return; clearInterval(flushT); flush(); if (moved<8 && Date.now()-t0<300) { if(vib) A.vibrate(10); A.click(); } last=null; tp.classList.remove('act'); };
+  tp.addEventListener('pointerup', end); tp.addEventListener('pointercancel', end);
+}
+$('kbdSend').onclick = () => { const v=$('kbd').value; if(!v) return; if(!S.connected){toast('No hay conexión con la tele');return;} A.text(v); toast('Texto enviado'); $('kbd').value=''; };
+
+/* ---------- apps ---------- */
+let apps = pj('apps', DEF_APPS);
+function renderApps(){
+  $('apps').innerHTML = apps.map((a,i)=>`<button class="app" data-app="${i}" style="background:${/^#[0-9a-f]{3,6}$/i.test(a[2])?a[2]:'#555'}">${esc(a[0])}<span class="x" data-rm="${i}" aria-label="Quitar">✕</span></button>`).join('');
+}
+$('apps').onclick = e => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { apps.splice(+rm.dataset.rm,1); sj('apps',apps); renderApps(); return; }
+  const b = e.target.closest('[data-app]'); if (!b) return;
+  if (!S.connected) { toast('No hay conexión con la tele'); return; }
+  if (vib) A.vibrate(15);
+  A.app(apps[+b.dataset.app][1]); toast('Abriendo ' + apps[+b.dataset.app][0]);
+};
+$('appAdd').onclick = () => { const n=$('appName').value.trim(), id=$('appId').value.trim(); if(!n||!id){toast('Pon nombre e ID');return;} const cols=['#7c3aed','#0e7490','#b45309','#be185d','#4d7c0f']; apps.push([n,id,cols[apps.length%cols.length]]); sj('apps',apps); $('appName').value=$('appId').value=''; renderApps(); };
+
+/* ---------- guide ---------- */
+let chnum = pj('chnum', {});
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\b(hd|tv|uhd|4k)\b/g,'').replace(/[^a-z0-9]/g,'');
+function numFor(ch){
+  if (chnum[ch.id]) return chnum[ch.id];
+  const n = norm(ch.name);
+  const f = favs.find(f => norm(f[0]) === n);
+  return f ? f[1] : null;
+}
+function loadEpg(force){
+  $('guide').innerHTML = '<div class="empty">Descargando la guía de programación…<br>Puede tardar unos segundos.</div>';
+  A.loadEpg(S.epgUrl, !!force);
+}
+function epgLoaded(st){
+  if (st.startsWith('error')) { $('guide').innerHTML = `<div class="empty">No se pudo descargar la guía.<br><small>${esc(st)}</small><br><br><button class="sbtn" id="gRetry">Reintentar</button></div>`; $('gRetry').onclick=()=>loadEpg(true); return; }
+  try { S.epg = JSON.parse(A.getEpg()); } catch(e) { S.epg = null; }
+  if (!S.epg) { $('guide').innerHTML = '<div class="empty">La guía está vacía.</div>'; return; }
+  S.epg.ch.forEach(c => c.p.sort((a,b)=>a[0]-b[0]));
+  if (st === 'old') toast('Sin conexión: mostrando la guía guardada');
+  renderGuide();
+}
+function remSet(){ try { return JSON.parse(A.listReminders()); } catch(e) { return []; } }
+function dayLabel(ms){ const d=new Date(ms), t=new Date(); const k=x=>x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate(); if(k(d)===k(t)) return 'Hoy'; const m=new Date(t); m.setDate(t.getDate()+1); if(k(d)===k(m)) return 'Mañana'; return d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric'}); }
+function renderGuide(){
+  if (!S.epg) return;
+  const now = Date.now(), q = norm($('gq').value), rems = remSet();
+  const remKey = new Set(rems.map(r => r.chId + '|' + r.start));
+  let out = '';
+  for (const ch of S.epg.ch) {
+    const ps = ch.p.filter(p => p[1] > now);
+    if (!ps.length) continue;
+    const chMatch = !q || norm(ch.name).includes(q);
+    const progMatch = q ? ps.filter(p => norm(p[2]).includes(q)) : [];
+    if (!chMatch && !progMatch.length) continue;
+    const cur = ps[0][0] <= now ? ps[0] : null, nxt = cur ? ps[1] : ps[0];
+    const n = numFor(ch);
+    const open = S.open[ch.id] || (!chMatch && progMatch.length);
+    const pct = cur ? Math.min(100, Math.max(0, (now-cur[0])/(cur[1]-cur[0])*100)) : 0;
+    out += `<div class="ch"><div class="chh" data-ch="${esc(ch.id)}"><div class="cn">${n ? esc(n) : '–'}</div><div class="cb">
+      <div class="cname">${esc(ch.name)}</div>
+      <div class="now">${cur ? esc(cur[2]) : 'Sin emisión ahora'}</div>
+      ${cur ? `<div class="bar"><i style="width:${pct.toFixed(0)}%"></i></div>` : ''}
+      ${nxt ? `<div class="nx">${hm(nxt[0])} · ${esc(nxt[2])}</div>` : ''}</div></div>`;
+    if (open) {
+      const list = (!chMatch && progMatch.length) ? progMatch : ps.slice(0, 40);
+      let lastDay = '';
+      out += '<div class="plist">' + list.map(p => {
+        const dl = dayLabel(p[0]); const hdr = dl !== lastDay ? `<div class="day">${esc(dl)}</div>` : ''; lastDay = dl;
+        const isCur = p[0] <= now && p[1] > now;
+        const idx = ch.p.indexOf(p);
+        return hdr + `<div class="pr2${isCur?' cur':''}" data-p="${esc(ch.id)}|${idx}"><time>${hm(p[0])}</time><span>${esc(p[2])}${remKey.has(ch.id+'|'+p[0])?'<span class="bell">●</span>':''}</span></div>`;
+      }).join('') + '</div>';
+    }
+    out += '</div>';
+  }
+  const upd = S.epg.updated ? `<p class="note" style="text-align:center">Guía actualizada a las ${hm(S.epg.updated)} · toca un canal para ver su programación</p>` : '';
+  $('guide').innerHTML = (out || '<div class="empty">No hay resultados.</div>') + upd;
+}
+let gqT; $('gq').addEventListener('input', () => { clearTimeout(gqT); gqT = setTimeout(renderGuide, 200); });
+$('gRef').onclick = () => loadEpg(true);
+$('guide').onclick = e => {
+  const h = e.target.closest('[data-ch]');
+  if (h) { const id = h.dataset.ch; S.open[id] = !S.open[id]; renderGuide(); return; }
+  const r = e.target.closest('[data-p]');
+  if (r) { const [id, idx] = r.dataset.p.split('|'); const ch = S.epg.ch.find(c => c.id === id); if (ch) openProg(ch, ch.p[+idx]); }
+};
+function renderRems(){
+  const rs = remSet().sort((a,b)=>a.start-b.start);
+  $('rems').innerHTML = rs.length ? `<div class="rem"><h3>Tus avisos</h3>${rs.map(r=>`<div class="ritem"><span><b>${esc(dayLabel(r.start))} ${hm(r.start)}</b> · ${esc(r.title)} <small style="color:var(--sub)">(${esc(r.channel)})</small></span><button data-rid="${r.id}">Quitar</button></div>`).join('')}</div>` : '';
+}
+$('rems').onclick = e => { const b = e.target.closest('[data-rid]'); if (b) { A.removeReminder(+b.dataset.rid); renderRems(); renderGuide(); toast('Aviso quitado'); } };
+
+/* ---------- program sheet ---------- */
+function openProg(ch, p){
+  const now = Date.now(), live = p[0] <= now && p[1] > now, n = numFor(ch);
+  const mins = Math.round((p[1]-p[0])/60000);
+  $('sh').innerHTML = `<h3>${esc(p[2])}</h3>
+    <div class="meta">${esc(ch.name)} · ${esc(dayLabel(p[0]))} ${hm(p[0])}–${hm(p[1])} · ${mins} min${p[4] ? ' · ' + esc(p[4]) : ''}</div>
+    ${p[3] ? `<p>${esc(p[3])}</p>` : ''}
+    ${live ? '' : `<div class="line"><select id="shBefore" aria-label="Cuándo avisar"><option value="0">Al empezar</option><option value="5" selected>5 min antes</option><option value="10">10 min antes</option><option value="15">15 min antes</option><option value="30">30 min antes</option></select><button class="sbtn prim" id="shRem">Avisarme</button></div>`}
+    ${live && n ? `<div class="line"><button class="sbtn prim" id="shWatch" style="flex:1">Poner en la tele (canal ${esc(n)})</button></div>` : ''}
+    <label class="note" for="shNum" style="display:block;margin-top:14px">Número de este canal en tu tele</label>
+    <div class="line"><input id="shNum" inputmode="numeric" value="${n ? esc(n) : ''}" placeholder="Ej. 7"><button class="sbtn" id="shNumSave">Guardar</button></div>
+    <div class="line"><button class="sbtn" id="shClose" style="flex:1">Cerrar</button></div>`;
+  $('sheet').classList.add('on');
+  $('shClose').onclick = closeSheet;
+  $('shNumSave').onclick = () => { const v = parseInt($('shNum').value,10); if (v) chnum[ch.id] = v; else delete chnum[ch.id]; sj('chnum', chnum); toast('Número guardado'); closeSheet(); renderGuide(); };
+  if ($('shRem')) $('shRem').onclick = () => {
+    const ok = A.addReminder(JSON.stringify({ title: p[2], channel: ch.name, chId: ch.id, start: p[0], before: +$('shBefore').value }));
+    toast(ok ? 'Te avisaré de «' + p[2] + '»' : 'No se pudo crear el aviso'); closeSheet(); renderRems(); renderGuide();
+  };
+  if ($('shWatch')) $('shWatch').onclick = () => { closeSheet(); sendNumber(n); };
+}
+function closeSheet(){ $('sheet').classList.remove('on'); }
+$('sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
+
+/* ---------- settings ---------- */
+function setSw(el, on){ el.setAttribute('aria-checked', on ? 'true' : 'false'); }
+function applyLook(){
+  const big = A.getPref('big','0') === '1', dark = A.getPref('dark','1') === '1';
+  document.body.classList.toggle('big', big);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  setSw($('swBig'), big); setSw($('swDark'), dark); setSw($('swVib'), vib);
+}
+$('swVib').onclick = () => { vib = !vib; A.setPref('vib', vib?'1':'0'); applyLook(); };
+$('swBig').onclick = () => { A.setPref('big', A.getPref('big','0')==='1'?'0':'1'); applyLook(); };
+$('swDark').onclick = () => { A.setPref('dark', A.getPref('dark','1')==='1'?'0':'1'); applyLook(); };
+$('sIp').value = A.getPref('ip','192.168.0.12');
+$('sMac').value = A.getPref('mac','');
+$('sEpg').value = S.epgUrl;
+$('sSave').onclick = () => { A.setPref('mac', $('sMac').value.trim()); A.connect($('sIp').value.trim()); toast('Conectando…'); };
+$('sFind').onclick = () => A.discover();
+$('sForget').onclick = () => { A.forget(); A.connect($('sIp').value.trim()); toast('Mira la tele y pulsa «Permitir»'); };
+$('sEpgSave').onclick = () => { S.epgUrl = $('sEpg').value.trim() || DEF_EPG; A.setPref('epgUrl', S.epgUrl); S.epg = null; toast('Guardado'); };
+
+/* ---------- start ---------- */
+applyLook(); renderFavs(); renderApps(); setStatus('disconnected');
+A.connect('');
+setInterval(() => { if (S.tab === 'guia' && S.epg && !$('sheet').classList.contains('on')) renderGuide(); }, 60000);
+}
+</script>
+</body>
+</html>
