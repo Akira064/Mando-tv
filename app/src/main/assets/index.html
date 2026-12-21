@@ -23,8 +23,8 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:
 .sbtn{appearance:none;border:1px solid var(--line);background:var(--btn2);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:500;flex:none}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .tab{display:none;padding:16px 14px 24px}.tab.on{display:block}
-nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--panel)}
-nav button{appearance:none;border:0;background:none;padding:8px 0 10px;font-size:12px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);background:var(--panel)}
+nav button{appearance:none;border:0;background:none;padding:8px 0 10px;font-size:11.5px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
 nav button.on{color:var(--ink)}nav button.on svg{stroke:var(--ok)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -157,6 +157,32 @@ html[data-theme=light] .adon .line .sbtn{background:#ffe2b8;border-color:#e8b870
 </section>
 
 <style>
+.pick{appearance:none;width:100%;border:2px dashed var(--line);background:var(--panel);border-radius:18px;padding:26px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:16px;font-weight:600}
+.pick svg{width:40px;height:40px;fill:none;stroke:var(--ok);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pick small{font-weight:400;color:var(--sub);font-size:13px}
+.file{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.file .ic{width:44px;height:44px;border-radius:10px;background:var(--btn2);display:grid;place-items:center;flex:none}
+.file .ic svg{width:24px;height:24px;fill:none;stroke:var(--sub);stroke-width:2}
+.file b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file small{color:var(--sub);font-size:13px}
+.big1{appearance:none;width:100%;border:0;border-radius:16px;padding:16px;margin-top:12px;background:linear-gradient(#4482f0,var(--ok));color:#fff;font-size:17px;font-weight:700;box-shadow:0 3px 0 #173b80}
+.big1:active{transform:translateY(3px);box-shadow:none}.big1:disabled{opacity:.5}
+.player{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.player .st{font-size:13px;color:var(--sub)}.player .nm{font-size:17px;font-weight:600;margin:2px 0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seek{width:100%;padding:0;border:0;background:none;accent-color:var(--ok);height:28px}
+.times{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.ctl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.ctl .k{font-size:14px}.ctl .k.main{background:linear-gradient(#4482f0,var(--ok));color:#fff;box-shadow:0 3px 0 #173b80}
+</style>
+<section class="tab" id="t-enviar">
+  <h2 class="h">Ver en la tele algo del móvil</h2>
+  <button class="pick" id="cPick"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Elegir vídeo o foto<small>De la galería o de cualquier carpeta del móvil</small></button>
+  <div id="cFile"></div>
+  <button class="big1" id="cGo" disabled>Ver en la tele</button>
+  <div id="cPlayer"></div>
+  <p class="note">Puedes bloquear el móvil mientras se ve: mientras se esté enviando, verás un aviso en las notificaciones. El móvil tiene que seguir conectado a la misma WiFi. Los vídeos grabados con el móvil (MP4) funcionan casi siempre; algunos formatos raros puede que la tele no los reproduzca.</p>
+</section>
+
+<style>
 .gtool{display:flex;gap:8px;position:sticky;top:-16px;background:var(--bg);padding:16px 0 10px;margin-top:-16px;z-index:2}
 .rem{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
 .rem h3{margin:0 0 6px;font-size:14px;color:var(--sub);font-weight:600}
@@ -243,6 +269,7 @@ html[data-theme=light] .adon .line .sbtn{background:#ffe2b8;border-color:#e8b870
   <button data-t="mando" class="on"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="8" r="2"/><path d="M10 14h.01M14 14h.01M10 17h.01M14 17h.01"/></svg>Mando</button>
   <button data-t="tactil"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10"/></svg>Táctil</button>
   <button data-t="apps"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Apps</button>
+  <button data-t="enviar"><svg class="i" viewBox="0 0 24 24"><path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 20h.01"/></svg>Enviar</button>
   <button data-t="guia"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Guía</button>
   <button data-t="ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Ajustes</button>
 </nav>
@@ -271,6 +298,7 @@ const A = window.Android || {
   getPref(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}}, setPref(k,v){try{localStorage.setItem(k,v)}catch(e){}},
   vibrate(){}, toast(s){console.log(s)}, loadEpg(){setTimeout(()=>tvEvent('epg','"error: vista previa"'),300)}, getEpg(){return 'null'},
   addReminder(){return true}, listReminders(){return '[]'}, removeReminder(){},
+  pickMedia(){setTimeout(()=>tvEvent('media',{name:'VID_20261220_181233.mp4',size:48234567,mime:'video/mp4'}),100)}, castStart(){setTimeout(()=>tvEvent('cast',{state:'playing',name:'VID_20261220_181233.mp4'}),300)}, cast(c){if(c==='poll')tvEvent('castpos',{pos:83,dur:245,state:'PLAYING'})}, castActive(){return false},
   adStart(c,m){setTimeout(()=>tvEvent('ad',{end:Date.now()+m*60000,state:'on'}),50)}, adReturn(){tvEvent('ad',{end:0,state:'back'})}, adExtend(m){tvEvent('ad',{end:S.adEnd+m*60000,state:'on'})}, adCancel(){tvEvent('ad',{end:0,state:'off'})}, adEnd(){return 0}
 };
 const $ = id => document.getElementById(id);
@@ -316,7 +344,10 @@ window.tvEvent = (type, data) => {
   else if (type === 'toast') toast(data);
   else if (type === 'epg') epgLoaded(data);
   else if (type === 'ad') { S.adEnd = data.end || 0; if (data.state === 'warn') toast('Vuelves a tu canal en 30 segundos'); if (data.state === 'back') toast('De vuelta a tu canal'); renderAd(); }
-  else if (type === 'resume') A.ensure();
+  else if (type === 'resume') { A.ensure(); if (A.castActive() && !C.on) { C.on = true; renderPlayer(); } }
+  else if (type === 'media') { C.file = data; renderFile(); }
+  else if (type === 'cast') castEvent(data);
+  else if (type === 'castpos') { C.pos = data.pos; C.dur = data.dur; C.state = data.state; if (C.state === 'STOPPED' && C.wasPlaying && C.pos === 0) { C.wasPlaying = false; } if (C.state === 'PLAYING') C.wasPlaying = true; renderPlayer(); }
 };
 window.goBack = () => {
   if ($('sheet').classList.contains('on')) { closeSheet(); return true; }
@@ -521,6 +552,61 @@ function renderPair(){
     : 'Todavía no emparejado: conecta y pulsa «Permitir» en la tele.';
 }
 renderPair();
+
+/* ---------- enviar vídeos ---------- */
+const C = { file:null, on:false, name:'', pos:0, dur:0, state:'', wasPlaying:false, dragging:false };
+const fmtT = s => { s = Math.max(0, s|0); const h = s/3600|0, m = (s/60|0)%60, x = s%60; return (h ? h + ':' + pad2(m) : m) + ':' + pad2(x); };
+const fmtSize = b => b > 0 ? (b > 1e9 ? (b/1e9).toFixed(1) + ' GB' : (b/1e6).toFixed(0) + ' MB') : '';
+function renderFile(){
+  const f = C.file;
+  $('cFile').innerHTML = f ? `<div class="file"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/>${String(f.mime).startsWith('image')?'<circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/>':'<path d="M10 9l5 3-5 3z"/>'}</svg></div><div style="flex:1;min-width:0"><b>${esc(f.name)}</b><small>${esc(fmtSize(f.size))}</small></div></div>` : '';
+  $('cGo').disabled = !f;
+}
+function castEvent(d){
+  if (d.state === 'loading') { $('cGo').disabled = true; $('cGo').textContent = 'Enviando a la tele…'; return; }
+  $('cGo').textContent = 'Ver en la tele'; $('cGo').disabled = !C.file;
+  if (d.state === 'playing') { C.on = true; C.name = d.name || ''; C.pos = 0; C.dur = 0; C.state = 'PLAYING'; toast('Reproduciendo en la tele'); renderPlayer(); }
+  else if (d.state === 'stopped') { C.on = false; renderPlayer(); }
+  else if (d.state === 'error') toast(d.msg || 'No se pudo enviar');
+}
+let castPoll = null;
+function renderPlayer(){
+  clearInterval(castPoll);
+  if (!C.on) { $('cPlayer').innerHTML = ''; return; }
+  const playing = C.state === 'PLAYING' || C.state === 'TRANSITIONING';
+  const isImg = C.file && String(C.file.mime).startsWith('image');
+  const stTxt = {PLAYING:'Reproduciendo en la tele',PAUSED_PLAYBACK:'En pausa',STOPPED:'Detenido',TRANSITIONING:'Cargando…','NO_MEDIA_PRESENT':'Sin vídeo'}[C.state] || 'En la tele';
+  if (!C.dragging) $('cPlayer').innerHTML = `<div class="player"><div class="st">${esc(stTxt)}</div><div class="nm">${esc(C.name)}</div>
+    ${isImg ? '' : `<input type="range" class="seek" id="cSeek" min="0" max="${Math.max(1,C.dur)}" value="${Math.min(C.pos, Math.max(1,C.dur))}" aria-label="Posición">
+    <div class="times"><span id="cPos">${fmtT(C.pos)}</span><span>${C.dur ? fmtT(C.dur) : '--:--'}</span></div>`}
+    <div class="ctl">
+      <button class="k" data-cc="back" ${isImg?'disabled':''}>−10 s</button>
+      <button class="k main" data-cc="${playing?'pause':'play'}" aria-label="${playing?'Pausa':'Reproducir'}"><svg viewBox="0 0 24 24">${playing?'<path d="M8 5v14M16 5v14"/>':'<path d="M7 5l12 7-12 7z"/>'}</svg></button>
+      <button class="k" data-cc="fwd" ${isImg?'disabled':''}>+30 s</button>
+      <button class="k" data-k="KEY_VOLDOWN" aria-label="Bajar volumen">Vol −</button>
+      <button class="k" data-k="KEY_VOLUP" aria-label="Subir volumen">Vol +</button>
+    </div>
+    <div class="line"><button class="sbtn" data-cc="stop" style="flex:1">Dejar de enviar</button></div></div>`;
+  const sk = $('cSeek');
+  if (sk) {
+    sk.oninput = () => { C.dragging = true; $('cPos').textContent = fmtT(+sk.value); };
+    sk.onchange = () => { C.dragging = false; C.pos = +sk.value; A.cast('seek', +sk.value); };
+  }
+  castPoll = setInterval(() => { if (S.tab === 'enviar' && !C.dragging) A.cast('poll', 0); }, 1500);
+}
+$('cPlayer').onclick = e => {
+  const b = e.target.closest('[data-cc]'); if (!b) return;
+  if (vib) A.vibrate(15);
+  const c = b.dataset.cc;
+  if (c === 'back') A.cast('seek', Math.max(0, C.pos - 10));
+  else if (c === 'fwd') A.cast('seek', C.dur ? Math.min(C.dur - 1, C.pos + 30) : C.pos + 30);
+  else if (c === 'pause') { C.state = 'PAUSED_PLAYBACK'; renderPlayer(); A.cast('pause', 0); }
+  else if (c === 'play') { C.state = 'PLAYING'; renderPlayer(); A.cast('play', 0); }
+  else if (c === 'stop') A.cast('stop', 0);
+};
+$('cPick').onclick = () => A.pickMedia();
+$('cGo').onclick = () => A.castStart();
+if (A.castActive()) { C.on = true; renderPlayer(); }
 
 /* ---------- modo anuncios ---------- */
 const adCh = () => parseInt(A.getPref('adCh','2'),10) || 2;
